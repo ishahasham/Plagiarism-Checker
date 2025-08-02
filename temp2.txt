@@ -1,0 +1,117 @@
+import tkinter as tk
+from tkinter import messagebox
+
+class TowerOfHanoi:
+    def __init__(self, canvas, num_disks):
+        self.canvas = canvas
+        self.num_disks = num_disks
+        self.rods = [[i for i in range(num_disks, 0, -1)], [], []]
+        self.disk_items = []
+        self.selected_disk = None
+        self.selected_rod = None
+        self.moves = 0
+        self.draw_rods()
+        self.draw_disks()
+
+    def draw_rods(self):
+        rod_width = 15
+        rod_height = 250
+        rod_x_positions = [120, 320, 520]
+        for x in rod_x_positions:
+            self.canvas.create_rectangle(
+                x - rod_width // 2, 450 - rod_height, x + rod_width // 2, 450, fill="darkgoldenrod"
+            )
+
+    def draw_disks(self):
+        self.disk_items = []
+        colors = ["#00FF00"]
+        for i, rod in enumerate(self.rods):
+            x_center = 120 + i * 200
+            for j, disk in enumerate(rod):
+                disk_width = disk * 25
+                disk_height = 20
+                x0 = x_center - disk_width // 2
+                y0 = 450 - (j + 1) * disk_height
+                x1 = x_center + disk_width // 2
+                y1 = 450 - j * disk_height
+                disk_item = self.canvas.create_rectangle(
+                    x0, y0, x1, y1, fill=colors[disk % len(colors)], outline="black", width=2
+                )
+                self.disk_items.append((disk, i, disk_item))
+
+    def start_game(self):
+        self.moves = 0
+        self.rods = [[i for i in range(self.num_disks, 0, -1)], [], []]
+        self.canvas.delete("all")
+        self.draw_rods()
+        self.draw_disks()
+
+    def reset_game(self):
+        self.start_game()
+
+    def select_disk(self, event):
+        x, y = event.x, event.y
+        for disk, rod, item in self.disk_items:
+            coords = self.canvas.coords(item)
+            if coords[0] <= x <= coords[2] and coords[1] <= y <= coords[3]:
+                self.selected_disk = disk
+                self.selected_rod = rod
+                return
+
+    def drop_disk(self, event):
+        if self.selected_disk is None:
+            return
+        
+        x = event.x
+        rod_positions = [120, 320, 520]
+        target_rod = min(range(3), key=lambda i: abs(x - rod_positions[i]))
+        
+        # place disk anywhere temporarily
+        self.move_disk(self.selected_rod, target_rod)
+        self.moves += 1
+        
+        self.check_final_state()
+        self.selected_disk = None
+        self.selected_rod = None
+
+    def move_disk(self, from_rod, to_rod):
+        if self.rods[from_rod]:
+            disk = self.rods[from_rod].pop()
+            self.rods[to_rod].append(disk)
+            self.update_disks()
+
+    def update_disks(self):
+        self.canvas.delete("all")
+        self.draw_rods()
+        self.draw_disks()
+    
+    def check_final_state(self):
+        """Ensure that the last rod contains a properly stacked Tower of Hanoi."""
+        if len(self.rods[2]) == self.num_disks and self.rods[2] == sorted(self.rods[2], reverse=True):
+            messagebox.showinfo("Congratulations!", f"You solved it in {self.moves} moves!")
+            self.start_game()
+def main():
+    root = tk.Tk()
+    root.title("Tower of Hanoi (Shuffle Mode)")
+    root.configure(bg="#F5F5F5")
+    canvas = tk.Canvas(root, width=640, height=500, bg="#E8E8E8", relief="sunken", bd=2)
+    canvas.pack(pady=20)
+    num_disks = 5 
+    hanoi = TowerOfHanoi(canvas, num_disks)
+    button_frame = tk.Frame(root, bg="#F5F5F5")
+    button_frame.pack()
+    start_button = tk.Button(
+        button_frame, text="Start", command=hanoi.start_game, 
+        bg="#4CAF50", fg="white", font=("Helvetica", 12, "bold"), width=10
+    )
+    start_button.pack(side=tk.LEFT, padx=20)   
+    reset_button = tk.Button(
+        button_frame, text="Reset", command=hanoi.reset_game, 
+        bg="#F44336", fg="white", font=("Helvetica", 12, "bold"), width=10
+    )
+    reset_button.pack(side=tk.LEFT, padx=20)
+    canvas.bind("<Button-1>", hanoi.select_disk)
+    canvas.bind("<ButtonRelease-1>", hanoi.drop_disk)
+    root.mainloop()
+if __name__ == "__main__":
+    main()

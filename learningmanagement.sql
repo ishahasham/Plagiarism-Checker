@@ -1,0 +1,34 @@
+CREATE DATABASE IF NOT EXISTS LearningManagementSystem;
+
+USE LearningManagementSystem;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) ,
+  email VARCHAR(100) UNIQUE,
+  password VARCHAR(255) ,
+  role VARCHAR(50) DEFAULT 'student',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+
+CREATE TABLE IF NOT EXISTS students (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  firstName VARCHAR(100),
+  lastName VARCHAR(100),
+  email VARCHAR(100),
+  class VARCHAR(50),
+  gender VARCHAR(10),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+DELETE FROM students
+WHERE id = 1;
+
+ALTER TABLE students MODIFY firstName VARCHAR(100);
+ALTER TABLE students MODIFY lastName VARCHAR(100);
+ALTER TABLE students MODIFY email VARCHAR(100);
+ALTER TABLE students MODIFY class VARCHAR(50);
+ALTER TABLE students MODIFY gender VARCHAR(10);
+
+SELECT * FROM students;
